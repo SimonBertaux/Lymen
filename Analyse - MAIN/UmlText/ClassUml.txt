@@ -1,0 +1,232 @@
+@startuml LymenStudio_ClassDiagram
+' ========== STYLES ==========
+skinparam class {
+BackgroundColor #FFF9E6
+BorderColor #FFB300
+ArrowColor #FF8C00
+AttributeFontSize 12
+MethodFontSize 12
+}
+' ========== CLASSES ABSTRAITES ==========
+abstract class Utilisateur {
+
+{field} #int id
+{field} #string nom
+{field} #string prenom
+{field} #string email
+{field} #string numTel
+{field} #string motDePasse
+{field} #date dateInscription
+--
+{method} +sAuthentifier(email: string, motDePasse: string): bool
+{method} +modifierProfil(nouveauxDonnees: array): void
+{method} +consulterProfil(): array
+}
+
+' ========== CLASSES CONCRÈTES (HÉRITAGE) ==========
+class Client {
+
+{field} #string adresseFac
+{field} #array historiqueCommandes
+{field} #Panier panier
+--
+{method} +ajouterAuPanier(produit: Produit, quantite: int): void
+{method} +passerCommande(): Commande
+{method} +contacterSupport(sujet: string, message: string): Ticket
+{method} +suivreCommande(idCommande: int): string
+}
+
+class Administrateur {
+
+{field} #string role
+{field} #array permissions
+--
+{method} +gererUtilisateurs(action: string, utilisateur: Utilisateur): void
+{method} +gererCatalogue(action: string, produit: Produit): void
+{method} +consulterStats(periode: string): array
+{method} +attribuerRole(utilisateur: Utilisateur, role: string): void
+}
+
+
+Utilisateur <|-- Client
+Utilisateur <|-- Administrateur
+' ========== CLASSES MÉTIER ==========
+class Panier {
+
+{field} #int id
+{field} #date dateCreation
+{field} #array produits
+{field} #array quantites
+--
+{method} +ajouterProduit(produit: Produit, quantite: int): void
+{method} +supprimerProduit(idProduit: int): void
+{method} +calculerTotal(): float
+{method} +mettreAJourQuantite(idProduit: int, nouvelleQuantite: int): void
+}
+
+class Produit {
+
+{field} #int id
+{field} #string nom
+{field} #float prix
+{field} #string categorie
+{field} #int stock
+{field} #string imageURL
+{field} #string description
+--
+{method} +mettreAJourStock(quantite: int): void
+{method} +afficherDetails(): string
+}
+
+class Commande {
+
+{field} #int id
+{field} #date dateCommande
+{field} #string statut
+{field} #float montantTotal
+{field} #string modePaiement
+{field} #array produits
+--
+{method} +calculerMontant(): float
+{method} +genererFacture(): string
+{method} +paiement(): string
+{method} +mettreAJourStatut(nouveauStatut: string): void
+}
+
+class Catalogue {
+
+{field} #array produits
+{field} #array categories
+--
+{method} +ajouterProduit(produit: Produit): void
+{method} +supprimerProduit(idProduit: int): void
+{method} +filtrerParCategorie(categorie: string): array
+{method} +rechercherProduit(nom: string): array
+}
+
+class Support {
+
+{field} #array tickets
+--
+{method} +creerTicket(client: Client, sujet: string, message: string): Ticket
+{method} +traiterTicket(idTicket: int, reponse: string): void
+{method} +traiterrCommande(commande: Commande, nouveauStatut: string): void
+{method} +archiverTicket(idTicket: int): void
+}
+
+Utilisateur <|-- Support
+
+Support "1" -- "0..*" Commande : met à jour >
+
+
+class Ticket {
+
+{field} #int id
+{field} #Client client
+{field} #string sujet
+{field} #string message
+{field} #date dateCreation
+{field} #string statut
+{field} #string reponse
+--
+{method} +mettreAJourStatut(nouveauStatut: string): void
+{method} +ajouterReponse(reponse: string): void
+}
+
+class Statistiques {
+
+{field} #array ventesParJour
+{field} #int clientsActifs
+{field} #float chiffreAffaires
+{field} #float tickets
+--
+{method} +genererRapport(periode: string): array
+{method} +exporterDonnees(format: string): file
+{method} +mettreAJourStats(): void
+}
+
+class Session {
+
+{field} #int id
+{field} #Utilisateur utilisateur
+{field} #date dateConnexion
+{field} #date dateExpiration
+--
+{method} +validerSession(): bool
+{method} +fermerSession(): void
+{method} +prolongerSession(): void
+}
+
+' ========== RELATIONS ==========
+' --- Client ---
+
+Client "1" -- "1" Panier : contient >
+Client "1" -- "0.." Commande : passe >
+Client "1" -- "0..*" Ticket : crée >
+' --- Administrateur ---
+Administrateur "1" -- "0..*" Utilisateur : gère >
+Administrateur "1" -- "1" Catalogue : gère >
+Administrateur "1" -- "1" Statistiques : consulte >
+' --- Commande ---
+Commande "1" -- "1..*" Produit : contient >
+' --- Catalogue ---
+Catalogue "1" -- "0.." Produit : contient >
+' --- Support ---
+Support "1" -- "0..*" Ticket : gère >
+' --- Session ---
+Session "1" -- "1" Utilisateur : appartient à >
+' --- Panier ---
+Panier "1" -- "0.." Produit : contient >
+' ========== NOTES ==========
+note top of Utilisateur
+Classe abstraite
+
+Stocke les infos communes
+à tous les utilisateurs.
+Méthodes d'authentification
+et de gestion de profil.
+end note
+
+note right of Client
+Héritage de Utilisateur
+
+Gère un panier et des commandes.
+Peut contacter le support.
+end note
+
+note right of Administrateur
+Héritage de Utilisateur
+
+Permissions étendues :
+
+Gestion des utilisateurs
+Modification du catalogue
+Accès aux statistiques
+end note
+
+note right of Support
+Héritage du Support
+
+Traite les commandes et Tickets
+end note
+
+note bottom of Commande
+Statuts possibles :
+
+"En attente"
+"Payée"
+"En cours"
+"Fini"
+"Annulée"
+end note
+
+note right of Produit
+Catégories possibles :
+
+"Graphisme"
+"Développement Web"
+"Web Design"
+"Marketing Digital"
+end note
+
+@enduml

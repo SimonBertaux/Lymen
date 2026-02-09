@@ -1,0 +1,30 @@
+@startuml
+
+' ======================
+' CLASSES
+' ======================
+
+class ServiceFactory <<static>> {
+    - services : Map<String, Object>
+    --
+    + createAuthService() : AuthService
+    + createCatalogService() : CatalogService
+    + createProfileService() : ProfileService
+    + create(className : String) : Object
+    --
+    - cacheService(key : String, service : Object) : void
+}
+
+class AuthService
+class CatalogService
+class ProfileService
+
+' ======================
+' RELATIONS
+' ======================
+
+ServiceFactory --> AuthService : creates & caches
+ServiceFactory --> CatalogService : creates & caches
+ServiceFactory --> ProfileService : creates & caches
+
+@enduml

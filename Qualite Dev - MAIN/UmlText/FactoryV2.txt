@@ -1,0 +1,33 @@
+@startuml
+
+' ======================
+' CLASSES
+' ======================
+
+class ServiceFactory <<static>> {
+    - instances : Map<String, Object>
+    --
+    + createAuthService() : AuthService
+    + createCatalogService() : CatalogService
+    + createProfileService() : ProfileService
+    + createAdminStatsService() : AdminStatsService
+    + create(serviceClass : String) : Object
+    + reset() : void
+    + hasInstance(serviceClass : String) : boolean
+}
+
+class AuthService
+class CatalogService
+class ProfileService
+class AdminStatsService
+
+' ======================
+' RELATIONS
+' ======================
+
+ServiceFactory --> AuthService : creates
+ServiceFactory --> CatalogService : creates
+ServiceFactory --> ProfileService : creates
+ServiceFactory --> AdminStatsService : creates
+
+@enduml

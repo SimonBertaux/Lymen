@@ -1,0 +1,73 @@
+@startuml
+left to right direction
+skinparam rectangle {
+  roundCorner 10
+}
+skinparam packageStyle rectangle
+
+' =========================
+' COUCHE PRÉSENTATION
+' =========================
+rectangle "Frontend\n(Vite + Vanilla JS)" as Frontend
+
+' =========================
+' COUCHE API
+' =========================
+rectangle "API Endpoints\n(PHP)" as API
+
+Frontend --> API : HTTP / JSON
+
+' =========================
+' FACTORY PATTERN
+' =========================
+rectangle "ServiceFactory\n<<Factory Pattern>>\nCréation centralisée" as Factory
+
+API --> Factory
+
+' =========================
+' SERVICES MÉTIER
+' =========================
+rectangle "Services Métier\n(AuthService, OrderService)\n(Logique métier)" as Services
+
+Factory --> Services
+
+' =========================
+' OBSERVER PATTERN
+' =========================
+rectangle "EventManager\n<<Observer Pattern>>" as EventManager
+rectangle "LogObserver" as LogObserver
+rectangle "NotificationObserver" as NotificationObserver
+
+Services --> EventManager : déclenche événements
+EventManager --> LogObserver : notify
+EventManager --> NotificationObserver : notify
+
+' =========================
+' REPOSITORY PATTERN
+' =========================
+rectangle "Repositories\n<<Repository Pattern>>\n(Persistance)" as Repositories
+
+Services --> Repositories
+
+' =========================
+' DATABASE SINGLETON
+' =========================
+rectangle "Database\n(PDO + MySQL)\n<<Singleton>>" as Database
+
+Repositories --> Database
+
+' =========================
+' STRATEGY PATTERN - PAIEMENT
+' =========================
+rectangle "PaymentContext\n<<Strategy Pattern>>" as PaymentContext
+
+rectangle "CreditCardStrategy" as CreditCard
+rectangle "PayPalStrategy" as PayPal
+rectangle "BankTransferStrategy" as BankTransfer
+
+Services --> PaymentContext : OrderService
+PaymentContext --> CreditCard
+PaymentContext --> PayPal
+PaymentContext --> BankTransfer
+
+@enduml

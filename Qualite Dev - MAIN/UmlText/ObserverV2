@@ -1,0 +1,38 @@
+@startuml
+top to bottom direction
+skinparam rectangle {
+  roundCorner 10
+}
+
+' =========================
+' FLUX PRINCIPAL
+' =========================
+rectangle "Frontend\n(Requête utilisateur)" as Frontend
+rectangle "API Endpoint" as API
+rectangle "ServiceFactory\n<<Factory Pattern>>" as Factory
+rectangle "AuthService / OrderService\n(Logique métier)" as Service
+rectangle "PaymentContext\n<<Strategy Pattern>>" as Payment
+rectangle "Repository\n<<Repository Pattern>>" as Repository
+rectangle "Response JSON" as Response
+
+Frontend --> API
+API --> Factory
+Factory --> Service
+Service --> Payment : stratégie de paiement
+Payment --> Repository
+Repository --> Response
+
+' =========================
+' OBSERVER PATTERN
+' =========================
+rectangle "EventManager\n<<Observer Pattern>>" as EventManager
+rectangle "LogObserver\nlogs/events.log" as LogObserver
+rectangle "NotificationObserver\nEmail / SMS" as NotificationObserver
+rectangle "Autres observateurs\n(futurs)" as OtherObservers
+
+Service --> EventManager : notify()
+EventManager --> LogObserver
+EventManager --> NotificationObserver
+EventManager --> OtherObservers
+
+@enduml

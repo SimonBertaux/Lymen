@@ -1,0 +1,77 @@
+@startuml
+
+' ======================
+' INTERFACE STRATEGY
+' ======================
+
+interface PaymentStrategy {
+    + processPayment(amount : float, details : array) : array
+    + validatePaymentDetails(details : array) : array
+    + getPaymentMethodName() : string
+}
+
+' ======================
+' STRATEGIES CONCRETES
+' ======================
+
+class CreditCardPaymentStrategy {
+    + processPayment(amount : float, details : array) : array
+    + validatePaymentDetails(details : array) : array
+    + getPaymentMethodName() : string
+}
+
+class PayPalPaymentStrategy {
+    + processPayment(amount : float, details : array) : array
+    + validatePaymentDetails(details : array) : array
+    + getPaymentMethodName() : string
+}
+
+class ApplePayPaymentStrategy {
+    + processPayment(amount : float, details : array) : array
+    + validatePaymentDetails(details : array) : array
+    + getPaymentMethodName() : string
+}
+
+' ======================
+' CONTEXT
+' ======================
+
+class PaymentContext {
+    - strategy : PaymentStrategy
+    --
+    + setStrategy(strategy : PaymentStrategy) : void
+    + getStrategy() : PaymentStrategy
+    + setStrategyByName(method : string) : void
+    + processPayment(amount : float, details : array) : array
+    + validatePaymentDetails(details : array) : array
+    + hasStrategy() : bool
+    + resetStrategy() : void
+    + {static} getAvailablePaymentMethods() : array
+    + {static} isPaymentMethodSupported(method : string) : bool
+}
+
+' ======================
+' SERVICE CLIENT
+' ======================
+
+class OrderService {
+    - paymentContext : PaymentContext
+    - eventManager : EventManager
+    --
+    + createOrderWithPayment(...) : array
+    + getAvailablePaymentMethods() : array
+    + validatePayment(...) : array
+}
+
+' ======================
+' RELATIONS
+' ======================
+
+CreditCardPaymentStrategy ..|> PaymentStrategy
+PayPalPaymentStrategy ..|> PaymentStrategy
+ApplePayPaymentStrategy ..|> PaymentStrategy
+
+PaymentContext o-- PaymentStrategy : uses
+OrderService --> PaymentContext : uses
+
+@enduml

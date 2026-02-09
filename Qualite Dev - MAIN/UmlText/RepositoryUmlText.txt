@@ -1,0 +1,59 @@
+@startuml
+
+' ======================
+' CLASSES
+' ======================
+
+class AuthService {
+    - userRepository
+    --
+    + register(...)
+    + login(...)
+    + logout()
+}
+
+class UserRepository {
+    - db : PDO
+    --
+    + create(user) : User?
+    + findById(id) : User?
+    + findByEmail(email) : User?
+    + emailExists(email) : bool
+    + update(user) : bool
+    + delete(id) : bool
+    --
+    - hydrate(data) : User
+}
+
+class User {
+    - id : int?
+    - firstname : string
+    - lastname : string
+    - email : string
+    - password : string
+    - createdAt : DateTime?
+    - updatedAt : DateTime?
+    --
+    + getId() : int?
+    + getFirstname() : string
+    + getEmail() : string
+    + toArray() : array
+}
+
+class Database {
+    - instance : Database?
+    - connection : PDO?
+    --
+    + getInstance() : Database
+    + getConnection() : PDO
+}
+
+' ======================
+' RELATIONS
+' ======================
+
+AuthService --> UserRepository : utilise
+UserRepository --> User : manipule
+UserRepository --> Database : utilise
+
+@enduml

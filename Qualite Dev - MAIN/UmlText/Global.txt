@@ -1,0 +1,191 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+' =========================
+' COUCHE PRÉSENTATION
+' =========================
+package "Couche Présentation" {
+    class Frontend {
+        Pages:
+        - login.html
+        - catalog.html
+        - orders.html
+        - profile.html
+        --
+        Services:
+        - API Client
+        - Notification Service
+    }
+}
+
+' =========================
+' COUCHE API
+' =========================
+package "Couche API (Endpoints)" {
+    class AuthAPI
+    class OrderAPI
+    class ProfileAPI
+}
+
+Frontend --> AuthAPI : HTTP/JSON
+Frontend --> OrderAPI : HTTP/JSON
+Frontend --> ProfileAPI : HTTP/JSON
+
+' =========================
+' FACTORY PATTERN
+' =========================
+package "Factory Pattern" {
+    class ServiceFactory <<Singleton>> {
+        + createAuthService()
+        + createCatalogService()
+        + createProfileService()
+        + create(className)
+    }
+}
+
+AuthAPI --> ServiceFactory
+OrderAPI --> ServiceFactory
+ProfileAPI --> ServiceFactory
+
+' =========================
+' SERVICES MÉTIERS
+' =========================
+package "Services Métier" {
+    class AuthService {
+        - userRepository
+        - eventManager
+        --
+        + register()
+        + login()
+        + logout()
+    }
+
+    class CatalogService {
+        - serviceRepository
+        --
+        + getServices()
+        + getCategories()
+    }
+
+    class OrderService {
+        - paymentContext
+        - eventManager
+        --
+        + createOrderWithPayment()
+    }
+}
+
+ServiceFactory --> AuthService
+ServiceFactory --> CatalogService
+ServiceFactory --> OrderService
+
+' =========================
+' REPOSITORY PATTERN
+' =========================
+package "Repository Pattern" {
+    class UserRepository {
+        + create()
+        + findById()
+        + findByEmail()
+        + emailExists()
+        + update()
+    }
+
+    class ServiceRepository {
+        + findAll()
+        + findByCategory()
+        + findById()
+    }
+
+    class OrderRepository {
+        + create()
+        + findByUser()
+        + updateStatus()
+    }
+}
+
+AuthService --> UserRepository
+CatalogService --> ServiceRepository
+OrderService --> OrderRepository
+
+' =========================
+' DATABASE SINGLETON
+' =========================
+class Database <<Singleton>> {
+    - instance : PDO
+    --
+    + getInstance()
+    + getConnection()
+}
+
+UserRepository --> Database
+ServiceRepository --> Database
+OrderRepository --> Database
+
+' =========================
+' OBSERVER PATTERN
+' =========================
+package "Observer Pattern" {
+    class EventManager <<Singleton>> {
+        - observers
+        --
+        + attach()
+        + detach()
+        + notify()
+    }
+
+    interface Observer {
+        + update(event, data)
+    }
+
+    class LogObserver {
+        + update()
+        - writeLog()
+    }
+
+    class NotificationObserver {
+        + update()
+        - sendEmail()
+    }
+}
+
+Observer <|.. LogObserver
+Observer <|.. NotificationObserver
+
+EventManager --> Observer : notifies
+AuthService --> EventManager
+OrderService --> EventManager
+
+' =========================
+' STRATEGY PATTERN
+' =========================
+package "Strategy Pattern - Paiement" {
+
+    interface PaymentStrategy {
+        + processPayment()
+        + validatePaymentDetails()
+        + getPaymentMethodName()
+    }
+
+    class CreditCardPaymentStrategy
+    class PayPalPaymentStrategy
+    class BankTransferPaymentStrategy
+
+    PaymentStrategy <|.. CreditCardPaymentStrategy
+    PaymentStrategy <|.. PayPalPaymentStrategy
+    PaymentStrategy <|.. BankTransferPaymentStrategy
+
+    class PaymentContext {
+        - strategy : PaymentStrategy
+        --
+        + setStrategyByName()
+        + processPayment()
+        + validateDetails()
+    }
+}
+
+OrderService --> PaymentContext
+PaymentContext --> PaymentStrategy
+
+@enduml

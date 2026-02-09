@@ -1,0 +1,71 @@
+@startuml
+
+' ======================
+' INTERFACE STRATEGY
+' ======================
+
+interface PaymentStrategy {
+    + processPayment(amount, details) : array
+    + validatePaymentDetails(details) : array
+    + getPaymentMethodName() : string
+}
+
+' ======================
+' STRATEGIES CONCRETES
+' ======================
+
+class CreditCardPaymentStrategy {
+    + processPayment(amount, details) : array
+    + validatePaymentDetails(details) : array
+    + getPaymentMethodName() : string
+}
+
+class PayPalPaymentStrategy {
+    + processPayment(amount, details) : array
+    + validatePaymentDetails(details) : array
+    + getPaymentMethodName() : string
+}
+
+class BankTransferPaymentStrategy {
+    + processPayment(amount, details) : array
+    + validatePaymentDetails(details) : array
+    + getPaymentMethodName() : string
+}
+
+' ======================
+' CONTEXT
+' ======================
+
+class PaymentContext {
+    - strategy : PaymentStrategy
+    --
+    + setStrategy(strategy : PaymentStrategy) : void
+    + setStrategyByName(name : string) : void
+    + processPayment(amount, details) : array
+    + validatePaymentDetails(details) : array
+    + getPaymentMethodName() : string
+    + {static} getAvailablePaymentMethods() : array
+}
+
+' ======================
+' SERVICE METIER
+' ======================
+
+class OrderService {
+    - paymentContext : PaymentContext
+    --
+    + createOrderWithPayment(...)
+}
+
+' ======================
+' RELATIONS
+' ======================
+
+CreditCardPaymentStrategy ..|> PaymentStrategy
+PayPalPaymentStrategy ..|> PaymentStrategy
+BankTransferPaymentStrategy ..|> PaymentStrategy
+
+PaymentContext --> PaymentStrategy : uses
+OrderService --> PaymentContext : uses
+
+@enduml

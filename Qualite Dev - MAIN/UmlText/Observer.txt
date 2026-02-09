@@ -1,0 +1,68 @@
+@startuml
+
+' ======================
+' INTERFACE OBSERVER
+' ======================
+
+interface Observer {
+    + update(event : string, data : array) : void
+}
+
+' ======================
+' OBSERVERS CONCRETS
+' ======================
+
+class LogObserver {
+    - logFile : string
+    --
+    + update(event : string, data : array) : void
+    - writeLog(event : string, data : array) : void
+}
+
+class NotificationObserver {
+    + update(event : string, data : array) : void
+}
+
+' ======================
+' EVENT MANAGER (SUBJECT)
+' ======================
+
+class EventManager <<Singleton>> {
+    - {static} instance : EventManager
+    - observers : Map<string, Observer[]>
+    --
+    + {static} getInstance() : EventManager
+    + attach(event : string, observer : Observer) : void
+    + detach(event : string, observer : Observer) : void
+    + notify(event : string, data : array) : void
+}
+
+' ======================
+' SERVICES UTILISATEURS
+' ======================
+
+class AuthService {
+    - eventManager : EventManager
+    --
+    + register(...)
+    + login(...)
+}
+
+class OrderService {
+    - eventManager : EventManager
+    --
+    + createOrder(...)
+}
+
+' ======================
+' RELATIONS
+' ======================
+
+LogObserver ..|> Observer
+NotificationObserver ..|> Observer
+
+EventManager --> Observer : manages
+AuthService --> EventManager : uses
+OrderService --> EventManager : uses
+
+@enduml
